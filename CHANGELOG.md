@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.2](https://github.com/Hushscript/hushscript-sdk-php/compare/v1.2.1...v1.2.2) (2026-11-30)
+
+
+### Miscellaneous Chores
+
+* **deps:** refresh to latest 2026-11-30 ([167bae4](https://github.com/Hushscript/hushscript-sdk-php/commit/167bae4e413b263cce757d5367798a97c4253fe1))
+* promote develop to main ([74a6f71](https://github.com/Hushscript/hushscript-sdk-php/commit/74a6f7105ab467b6259675a444e10c7a6b91bf2c))
+
 ## [1.2.1](https://github.com/Hushscript/hushscript-sdk-php/compare/v1.2.0...v1.2.1) (2026-11-27)
 
 
