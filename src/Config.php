@@ -162,6 +162,10 @@ final class Config
     }
 
     /**
+     * The scheme, host and port are checked below, so the operator's base URL is a trusted destination.
+     *
+     * @psalm-taint-escape ssrf
+     *
      * @param  array<string, string|null>|null  $env
      */
     private static function baseUrl(#[\SensitiveParameter] mixed $option, #[\SensitiveParameter] ?array $env): string

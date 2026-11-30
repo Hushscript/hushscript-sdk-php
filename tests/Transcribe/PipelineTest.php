@@ -466,6 +466,7 @@ final class PipelineTest extends TestCase
         self::go($harness, ['concurrency' => 1]);
 
         self::assertSame([0.0, 120.0, 240.0, 300.0, 300.0], $times);
+        // @phpstan-ignore staticMethod.alreadyNarrowedType (the exact list above already pins the count; the floor stays explicit)
         self::assertGreaterThanOrEqual(4, count($times));
         for ($index = 1; $index < count($times); $index++) {
             self::assertLessThanOrEqual(120.0, $times[$index] - $times[$index - 1], 'gap before request '.$index);

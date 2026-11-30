@@ -16,4 +16,13 @@
             <directory name="src/Generated"/>
         </ignoreFiles>
     </projectFiles>
+    <issueHandlers>
+        <TaintedSSRF>
+            <errorLevel type="suppress">
+                <!-- A path from a response only extends the configured base URL; the storage URL comes from the API response by design and is checked for scheme and host. -->
+                <file name="src/Http/Exchange.php"/>
+                <file name="src/Transcribe/Uploader.php"/>
+            </errorLevel>
+        </TaintedSSRF>
+    </issueHandlers>
 </psalm>
