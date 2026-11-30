@@ -28,9 +28,4 @@ $config = (new Configuration())
     // The mutation baseline test reads PHPUnit's coverage and JUnit XML; only the test suite needs the extension.
     ->ignoreErrorsOnExtensionAndPath('ext-dom', __DIR__.'/tests', [ErrorType::SHADOW_DEPENDENCY]);
 
-// The Override attribute is a PHP 8.3 builtin; on 8.2 it is an ignored unknown attribute class.
-if (PHP_VERSION_ID < 80300) {
-    $config->ignoreUnknownClasses(['Override']);
-}
-
 return $config;

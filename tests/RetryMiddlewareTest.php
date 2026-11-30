@@ -399,7 +399,7 @@ final class RetryMiddlewareTest extends TestCase
 
     private function brokenStatus(): \Psr\Http\Message\ResponseInterface
     {
-        $broken = $this->createMock(\Psr\Http\Message\ResponseInterface::class);
+        $broken = self::createStub(\Psr\Http\Message\ResponseInterface::class);
         $broken->method('getBody')->willReturn(Utils::streamFor('{}'));
         $broken->method('withBody')->willReturnSelf();
         $broken->method('getStatusCode')->willThrowException(new \RuntimeException('status '.Tokens::TEST));
@@ -410,7 +410,7 @@ final class RetryMiddlewareTest extends TestCase
     /** A response whose body accessor throws: an answer arrived, so the request was sent. */
     private function brokenBodyAccessor(): \Psr\Http\Message\ResponseInterface
     {
-        $broken = $this->createMock(\Psr\Http\Message\ResponseInterface::class);
+        $broken = self::createStub(\Psr\Http\Message\ResponseInterface::class);
         $broken->method('getBody')->willThrowException(new \RuntimeException('status '.Tokens::TEST));
 
         return $broken;
@@ -454,7 +454,7 @@ final class RetryMiddlewareTest extends TestCase
     public function testAFailureBeforeTheRequestIsSentIsUnexpectedAndSaysSoOnEveryRoute(): void
     {
         foreach (['/v1/account', '/v1/agent/accounts/sg_1/claim', '/v1/agent/credentials/rotate', '/v1/agent/accounts'] as $path) {
-            $body = $this->createMock(\Psr\Http\Message\StreamInterface::class);
+            $body = self::createStub(\Psr\Http\Message\StreamInterface::class);
             $body->method('isSeekable')->willReturn(true);
             $body->method('rewind')->willThrowException(new \RuntimeException('rewind '.Tokens::TEST));
             $http = new FakeHttp([self::ok()]);

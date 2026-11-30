@@ -516,7 +516,7 @@ minutes of the recording; medical mode and each translation target use more. Cur
 
 ## Requirements
 
-- PHP 8.2 or newer, with `ext-json` and `ext-mbstring`; CI tests PHP 8.2, 8.3, 8.4 and 8.5
+- PHP 8.4 or newer, with `ext-json` and `ext-mbstring`; CI tests PHP 8.4, 8.5 and 8.6
 - `guzzlehttp/guzzle` ^8 and `james-heinrich/getid3` (installed by Composer)
 - `ext-curl` for concurrent part uploads (without it, or with a client of your own, parts go one at a time)
 
@@ -539,8 +539,8 @@ to Packagist.
 
 Everything runs in containers through [just](https://github.com/casey/just): `just test`,
 `just lint`, `just conformance`, `just examples`, `just build`, `just ci`. These recipes accept
-PHP 8.2, 8.3, 8.4 and 8.5; individual recipes default to 8.2. `just ci` runs lint, tests, conformance,
-examples and build on all four versions. Use `just ci 8.4` to run the full gate
+PHP 8.4, 8.5 and 8.6; individual recipes default to 8.4. `just ci` runs lint, tests, conformance,
+examples and build on all three versions. Use `just ci 8.5` to run the full gate
 on one version. `just examples` runs every program in `examples/` against the conformance mock.
 
 The conformance mock is built from the `hushscript-sdk-conformance` repository at the ref (a tag or a commit SHA) in
