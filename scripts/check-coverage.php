@@ -2,27 +2,32 @@
 
 declare(strict_types=1);
 
-use SebastianBergmann\CodeCoverage\CodeCoverage;
+use SebastianBergmann\CodeCoverage\Report\Facade;
+use SebastianBergmann\CodeCoverage\Serialization\Unserializer;
 
 require dirname(__DIR__).'/vendor/autoload.php';
 
 $path = $argv[1] ?? '';
 $lineFloor = (float) ($argv[2] ?? '90');
 $branchFloor = (float) ($argv[3] ?? '85');
-if (! is_file($path) || ! is_readable($path)) {
+if ($path === '' || ! is_file($path) || ! is_readable($path)) {
     fwrite(STDERR, "cannot read the PHP coverage report at {$path}\n");
     exit(1);
 }
-$coverage = require $path;
-if (! $coverage instanceof CodeCoverage || ! $coverage->collectsBranchAndPathCoverage()) {
+try {
+    $summary = Facade::fromSerializedData((new Unserializer())->unserialize($path))->summary();
+} catch (Throwable $error) {
+    fwrite(STDERR, "cannot read the PHP coverage report at {$path}: {$error->getMessage()}\n");
+    exit(1);
+}
+if (! $summary->hasBranchAndPathCoverage()) {
     fwrite(STDERR, "the coverage report has no branch coverage data\n");
     exit(1);
 }
-$report = $coverage->getReport();
 $passed = true;
 foreach ([
-    'line' => [$report->numberOfExecutedLines(), $report->numberOfExecutableLines(), $lineFloor],
-    'branch' => [$report->numberOfExecutedBranches(), $report->numberOfExecutableBranches(), $branchFloor],
+    'line' => [$summary->numberOfExecutedLines(), $summary->numberOfExecutableLines(), $lineFloor],
+    'branch' => [$summary->numberOfExecutedBranches(), $summary->numberOfExecutableBranches(), $branchFloor],
 ] as $kind => [$covered, $total, $floor]) {
     if ($total === 0) {
         fwrite(STDERR, "the coverage report has zero executable {$kind}s\n");
