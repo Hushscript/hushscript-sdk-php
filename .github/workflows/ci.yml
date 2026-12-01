@@ -44,6 +44,7 @@ jobs:
             packagist.org:443
             deb.debian.org:443
             pecl.php.net:443
+            pear.php.net:443
             pypi.org:443
             files.pythonhosted.org:443
       - name: Check out
