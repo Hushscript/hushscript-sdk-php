@@ -16,7 +16,9 @@ COPY --from=ipe /usr/bin/install-php-extensions /usr/local/bin/
 # Xdebug 3.5.3, the latest release, caps at PHP 8.5; PHP 8.6 builds from the pinned upstream commit
 # (3.6.0alpha1) until a release supports it.
 ARG PHP_VERSION
-RUN if [ "${PHP_VERSION}" = "8.6" ]; then ext=xdebug/xdebug@5e19866c1766e38c527f9f94faa170370dc4209f; else ext=xdebug-3.5.3; fi \
+# CI egress allows deb.debian.org only over HTTPS.
+RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
+  && if [ "${PHP_VERSION}" = "8.6" ]; then ext=xdebug/xdebug@5e19866c1766e38c527f9f94faa170370dc4209f; else ext=xdebug-3.5.3; fi \
   && install-php-extensions "${ext}" \
   && mkdir -p /out \
   && cp "$(php-config --extension-dir)/xdebug.so" /out/xdebug.so
@@ -25,7 +27,8 @@ RUN if [ "${PHP_VERSION}" = "8.6" ]; then ext=xdebug/xdebug@5e19866c1766e38c527f
 FROM php${PHP_VERSION} AS base
 # The PHP 8.6 image no longer bundles mbstring, which the SDK requires; on 8.4 and 8.5 this is a no-op.
 COPY --from=ipe /usr/bin/install-php-extensions /usr/local/bin/
-RUN install-php-extensions mbstring \
+RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
+  && install-php-extensions mbstring \
   && rm /usr/local/bin/install-php-extensions
 RUN groupadd --gid 10001 dev && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin dev
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
