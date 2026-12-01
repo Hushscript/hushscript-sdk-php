@@ -5,15 +5,11 @@
 
 ### Features
 
-* require php 8.4 and support php 8.6 ([9f7e853](https://github.com/Hushscript/hushscript-sdk-php/commit/9f7e8533f400421192346edc78925b7dd2fcc238))
+* require PHP 8.4 or later (was 8.2) and support PHP 8.6; CI tests 8.4, 8.5 and 8.6 ([9f7e853](https://github.com/Hushscript/hushscript-sdk-php/commit/9f7e8533f400421192346edc78925b7dd2fcc238))
 
+### Bug Fixes
 
-### Miscellaneous Chores
-
-* accept truncated coverage percentages and print baseline validation errors ([bbb18e8](https://github.com/Hushscript/hushscript-sdk-php/commit/bbb18e84b57a78df486309fd376f01927c2da6a4))
-* allow pear.php.net egress for the php 8.6 xdebug build ([df20256](https://github.com/Hushscript/hushscript-sdk-php/commit/df2025667ed146ae4bdb0de8f2e4bc584ac12ecc))
-* fetch debian packages over https in the dev image ([f53550c](https://github.com/Hushscript/hushscript-sdk-php/commit/f53550cbbf89a96588cb49a6251384ac720044b0))
-* promote develop to main ([0e68e92](https://github.com/Hushscript/hushscript-sdk-php/commit/0e68e927e8c1a8a6c25a153dfcb5e021ce1abd68))
+* a media path containing a NUL byte is treated as unreadable on PHP 8.6 too, instead of `stat()` throwing a `ValueError` ([9f7e853](https://github.com/Hushscript/hushscript-sdk-php/commit/9f7e8533f400421192346edc78925b7dd2fcc238))
 
 ## [1.2.2](https://github.com/Hushscript/hushscript-sdk-php/compare/v1.2.1...v1.2.2) (2026-11-30)
 
