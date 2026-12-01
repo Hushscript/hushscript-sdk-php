@@ -17,15 +17,15 @@ zizmor_image := "ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a04
 shellcheck_image := "koalaman/shellcheck:v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d"
 gitleaks_image := "ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
 sandbox := "--rm --init --label sdk.test=1 --cap-drop ALL --read-only --security-opt no-new-privileges --pids-limit 512 --memory 4g --tmpfs /tmp"
-floor := "8.2"
-versions := "8.2 8.3 8.4 8.5"
-latest := "8.5"
+floor := "8.4"
+versions := "8.4 8.5 8.6"
+latest := "8.6"
 
-# unit tests with coverage on PHP 8.2 (default), 8.3, 8.4 or 8.5; no network beyond the mock (the hint tests read the conformance fixtures: CONFORMANCE_DIR, else CONFORMANCE_CONTEXT, else a fetch of the pinned ref)
+# unit tests with coverage on PHP 8.4 (default), 8.5 or 8.6; no network beyond the mock (the hint tests read the conformance fixtures: CONFORMANCE_DIR, else CONFORMANCE_CONTEXT, else a fetch of the pinned ref)
 test version=floor:
     #!/usr/bin/env bash
     set -euo pipefail
-    {{ if version == "8.2" { "" } else if version == "8.3" { "" } else if version == "8.4" { "" } else if version == "8.5" { "" } else { error("version must be 8.2, 8.3, 8.4 or 8.5") } }}
+    {{ if version == "8.4" { "" } else if version == "8.5" { "" } else if version == "8.6" { "" } else { error("version must be 8.4, 8.5 or 8.6") } }}
     export PHP_VERSION={{version}}
     CONFORMANCE_DIR="$(scripts/conformance-dir.sh)"
     export CONFORMANCE_DIR
@@ -37,7 +37,7 @@ test version=floor:
 mutation version=floor:
     #!/usr/bin/env bash
     set -euo pipefail
-    {{ if version == "8.2" { "" } else if version == "8.3" { "" } else if version == "8.4" { "" } else if version == "8.5" { "" } else { error("version must be 8.2, 8.3, 8.4 or 8.5") } }}
+    {{ if version == "8.4" { "" } else if version == "8.5" { "" } else if version == "8.6" { "" } else { error("version must be 8.4, 8.5 or 8.6") } }}
     export PHP_VERSION={{version}}
     export MUTATION_REPORT_DIR="${MUTATION_REPORT_DIR:-$(pwd)/mutation-reports}"
     mkdir -p "$MUTATION_REPORT_DIR"
@@ -51,7 +51,7 @@ mutation version=floor:
 conformance version=floor:
     #!/usr/bin/env bash
     set -euo pipefail
-    {{ if version == "8.2" { "" } else if version == "8.3" { "" } else if version == "8.4" { "" } else if version == "8.5" { "" } else { error("version must be 8.2, 8.3, 8.4 or 8.5") } }}
+    {{ if version == "8.4" { "" } else if version == "8.5" { "" } else if version == "8.6" { "" } else { error("version must be 8.4, 8.5 or 8.6") } }}
     export PHP_VERSION={{version}}
     trap 'docker compose down --remove-orphans >/dev/null 2>&1 || true' EXIT
     docker compose build mock conformance
@@ -61,7 +61,7 @@ conformance version=floor:
 examples version=floor:
     #!/usr/bin/env bash
     set -euo pipefail
-    {{ if version == "8.2" { "" } else if version == "8.3" { "" } else if version == "8.4" { "" } else if version == "8.5" { "" } else { error("version must be 8.2, 8.3, 8.4 or 8.5") } }}
+    {{ if version == "8.4" { "" } else if version == "8.5" { "" } else if version == "8.6" { "" } else { error("version must be 8.4, 8.5 or 8.6") } }}
     export PHP_VERSION={{version}}
     trap 'docker compose down --remove-orphans >/dev/null 2>&1 || true' EXIT
     docker compose build mock examples
@@ -71,7 +71,7 @@ examples version=floor:
 lint version=floor:
     #!/usr/bin/env bash
     set -euo pipefail
-    {{ if version == "8.2" { "" } else if version == "8.3" { "" } else if version == "8.4" { "" } else if version == "8.5" { "" } else { error("version must be 8.2, 8.3, 8.4 or 8.5") } }}
+    {{ if version == "8.4" { "" } else if version == "8.5" { "" } else if version == "8.6" { "" } else { error("version must be 8.4, 8.5 or 8.6") } }}
     export PHP_VERSION={{version}}
     trap 'docker compose down --remove-orphans >/dev/null 2>&1 || true' EXIT
     docker compose build mock lint audit
@@ -94,7 +94,7 @@ lint version=floor:
 build version=floor:
     #!/usr/bin/env bash
     set -euo pipefail
-    {{ if version == "8.2" { "" } else if version == "8.3" { "" } else if version == "8.4" { "" } else if version == "8.5" { "" } else { error("version must be 8.2, 8.3, 8.4 or 8.5") } }}
+    {{ if version == "8.4" { "" } else if version == "8.5" { "" } else if version == "8.6" { "" } else { error("version must be 8.4, 8.5 or 8.6") } }}
     export PHP_VERSION={{version}}
     docker build --quiet --target dev --build-arg PHP_VERSION={{version}} -f docker/dev.Dockerfile -t "hushscript-php-dev:php{{version}}" .
     docker build --quiet --target proddeps --build-arg PHP_VERSION={{version}} -f docker/dev.Dockerfile -t "hushscript-php-proddeps:php{{version}}" .
@@ -112,7 +112,7 @@ build version=floor:
 regen spec="":
     #!/usr/bin/env bash
     set -euo pipefail
-    export PHP_VERSION={{floor}}
+    export PHP_VERSION={{latest}}
     trap 'docker compose down --remove-orphans >/dev/null 2>&1 || true' EXIT
     extra=()
     if [ -n "${CONFORMANCE_DIR:-}" ]; then
@@ -127,11 +127,11 @@ regen spec="":
     docker compose build regen
     docker compose run --rm ${extra[@]+"${extra[@]}"} regen timeout 600 php scripts/generate.php ${spec:+"$spec"}
 
-# every gate on PHP 8.2, 8.3, 8.4 and 8.5 by default, or on one requested version
+# every gate on PHP 8.4, 8.5 and 8.6 by default, or on one requested version
 ci version="":
     #!/usr/bin/env bash
     set -euo pipefail
-    {{ if version == "" { "" } else if version == "8.2" { "" } else if version == "8.3" { "" } else if version == "8.4" { "" } else if version == "8.5" { "" } else { error("version must be 8.2, 8.3, 8.4 or 8.5") } }}
+    {{ if version == "" { "" } else if version == "8.4" { "" } else if version == "8.5" { "" } else if version == "8.6" { "" } else { error("version must be 8.4, 8.5 or 8.6") } }}
     if [ -n "{{version}}" ]; then versions="{{version}}"; else versions="{{versions}}"; fi
     for v in $versions; do
       just lint "$v"
@@ -146,6 +146,6 @@ smoke:
     #!/usr/bin/env bash
     set -euo pipefail
     : "${SMOKE_TOKEN:?set SMOKE_TOKEN to a token that can read the account}"
-    export PHP_VERSION={{floor}}
+    export PHP_VERSION={{latest}}
     docker compose build smoke
     docker compose run --rm smoke

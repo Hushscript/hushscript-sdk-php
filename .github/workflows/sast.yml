@@ -1,0 +1,65 @@
+name: sast
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: sast-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  psalm:
+    name: psalm taint analysis
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write # upload the SARIF results to code scanning
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            uploads.github.com:443
+            codeload.github.com:443
+            objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            ghcr.io:443
+            pkg-containers.githubusercontent.com:443
+            registry-1.docker.io:443
+            auth.docker.io:443
+            production.cloudflare.docker.com:443
+            production.cloudfront.docker.com:443
+            raw.githubusercontent.com:443
+            repo.packagist.org:443
+            packagist.org:443
+            deb.debian.org:443
+            pecl.php.net:443
+            pear.php.net:443
+            pypi.org:443
+            files.pythonhosted.org:443
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run Psalm taint analysis
+        env:
+          PHP_VERSION: "8.6"
+          CONFORMANCE_CONTEXT: . # compose interpolates the mock's build context even though only sarif runs
+        run: |
+          mkdir sarif
+          chmod 777 sarif
+          HOST_UID="$(id -u)" HOST_GID="$(id -g)" docker compose run --rm sarif
+      - name: Upload to code scanning
+        if: ${{ !cancelled() }}
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: sarif/psalm.sarif
+          category: psalm

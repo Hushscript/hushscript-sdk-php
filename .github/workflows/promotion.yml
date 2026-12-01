@@ -38,6 +38,7 @@ jobs:
             packagist.org:443
             deb.debian.org:443
             pecl.php.net:443
+            pear.php.net:443
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -77,6 +78,7 @@ jobs:
             packagist.org:443
             deb.debian.org:443
             pecl.php.net:443
+            pear.php.net:443
             api.hushscript.com:443
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

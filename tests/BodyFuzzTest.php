@@ -126,7 +126,7 @@ final class BodyFuzzTest extends TestCase
     public function testMutatedBodiesNeverEscapeAsAnythingButAnSdkError(string $name): void
     {
         [$body, $call] = self::targets()[$name];
-        $this->attempt($body, $call, json_encode($body, JSON_THROW_ON_ERROR), true);
+        $this->tryBody($body, $call, json_encode($body, JSON_THROW_ON_ERROR), true);
         $runs = 0;
         foreach (self::paths($body) as $path) {
             $texts = [json_encode(self::with($body, $path, null), JSON_THROW_ON_ERROR)];
@@ -134,7 +134,7 @@ final class BodyFuzzTest extends TestCase
                 $texts[] = str_replace(self::SENTINEL, $mutation, json_encode(self::with($body, $path, '__mutation__'), JSON_THROW_ON_ERROR));
             }
             foreach ($texts as $text) {
-                $this->attempt($body, $call, $text, false);
+                $this->tryBody($body, $call, $text, false);
                 $runs++;
             }
         }
@@ -145,7 +145,7 @@ final class BodyFuzzTest extends TestCase
      * @param  array<mixed>  $body
      * @param  \Closure(Rig): mixed  $call
      */
-    private function attempt(array $body, \Closure $call, string $text, bool $mustSucceed): void
+    private function tryBody(array $body, \Closure $call, string $text, bool $mustSucceed): void
     {
         // The same answer to every request: a list whose cursor is a string asks for its next page too.
         $http = new class ($text) implements \Psr\Http\Client\ClientInterface {
@@ -176,14 +176,14 @@ final class BodyFuzzTest extends TestCase
     {
         $deep = str_repeat('[', 5000).str_repeat(']', 5000);
         foreach (['{"balance_seconds":1,"held_seconds":0,"x":'.$deep.'}', $deep, '{"a":'.$deep.'}'] as $text) {
-            $this->attempt([], static fn (Rig $rig): mixed => (new Account($rig->exchange))->balance(), $text, false);
+            $this->tryBody([], static fn (Rig $rig): mixed => (new Account($rig->exchange))->balance(), $text, false);
         }
     }
 
     public function testNumbersOutsideTheRangeAreRefusedWhereACountIsNeeded(): void
     {
         foreach (['9223372036854775808', '1e400', '-1', '1.0'] as $number) {
-            $this->attempt([], static fn (Rig $rig): mixed => (new Account($rig->exchange))->balance(), '{"balance_seconds":100,"held_seconds":'.$number.'}', false);
+            $this->tryBody([], static fn (Rig $rig): mixed => (new Account($rig->exchange))->balance(), '{"balance_seconds":100,"held_seconds":'.$number.'}', false);
         }
         $ok = new Rig(new FakeHttp([new Response(200, [], '{"balance_seconds":9223372036854775807,"held_seconds":0}')]));
         self::assertSame(9223372036854775807, (new Account($ok->exchange))->balance()->seconds);

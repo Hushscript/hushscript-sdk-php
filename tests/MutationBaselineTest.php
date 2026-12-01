@@ -256,7 +256,6 @@ final class ProviderIdentityTest extends \PHPUnit\Framework\TestCase
         yield 'prefix#suffix' => [42];
         yield 'literal with data set "maximum"' => [42];
         yield 'back\slash' => [42];
-        yield '' => [42];
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('identities')]
@@ -286,7 +285,7 @@ FIXTURE);
             $prefix = 'Mutation\\Identity\\ProviderIdentityTest::testExample';
             $expectedIds = array_map(
                 static fn (string $key): string => $prefix.'#'.$key,
-                ['maximum', '0', 'has "quotes"', '#0', 'prefix#suffix', 'literal with data set "maximum"', 'back\\slash', ''],
+                ['maximum', '0', 'has "quotes"', '#0', 'prefix#suffix', 'literal with data set "maximum"', 'back\\slash'],
             );
             self::assertEqualsCanonicalizing($expectedIds, array_values(array_unique($ids)));
             if (str_starts_with($scenario, 'unknown-') || in_array($scenario, ['hash-numeric', 'junit-reference'], true)) {
@@ -320,7 +319,7 @@ FIXTURE);
             $output = self::readText($dir.'/identity-output.log');
             self::assertSame($passes ? 0 : 1, $status, $output);
             if ($passes) {
-                self::assertStringContainsString('Validated 8 matching baseline cases and 1 source coverage reports', $output);
+                self::assertStringContainsString('Validated 7 matching baseline cases and 1 source coverage reports', $output);
             } elseif ($scenario === 'collision') {
                 self::assertStringContainsString('Invalid or duplicate test identity', $output);
             } elseif ($scenario === 'different-key') {
@@ -396,9 +395,9 @@ FIXTURE);
         $filter = '/'.implode('|', $covering).'/';
         try {
             self::assertSame($widened === '', @preg_match($filter, '') !== false);
-            $run = static function (string $runner) use ($dir, $filter): string {
+            $run = static function (string $runner, int $expected) use ($dir, $filter): string {
                 $process = proc_open(
-                    [PHP_BINARY, $runner, '--no-configuration', '--do-not-cache-result', '--bootstrap', dirname(__DIR__).'/vendor/autoload.php', '--filter', $filter, $dir.'/tests'],
+                    [PHP_BINARY, $runner, '--no-configuration', '--do-not-record-test-run-history', '--bootstrap', dirname(__DIR__).'/vendor/autoload.php', '--filter', $filter, $dir.'/tests'],
                     [1 => ['file', $dir.'/stdout.log', 'w'], 2 => ['file', $dir.'/stderr.log', 'w']],
                     $pipes,
                     $dir,
@@ -407,14 +406,14 @@ FIXTURE);
                 self::assertIsResource($process);
                 $status = proc_close($process);
                 $output = self::readText($dir.'/stderr.log').self::readText($dir.'/stdout.log');
-                self::assertSame(0, $status, $output);
+                self::assertSame($expected, $status, $output);
 
                 return $output;
             };
             if ($widened !== '') {
-                self::assertStringContainsString('No tests executed!', $run(dirname(__DIR__).'/vendor/bin/phpunit'));
+                self::assertStringContainsString('No tests executed!', $run(dirname(__DIR__).'/vendor/bin/phpunit', 1));
             }
-            $output = $run(__DIR__.'/../scripts/infection-phpunit.php');
+            $output = $run(__DIR__.'/../scripts/infection-phpunit.php', 0);
             self::assertStringContainsString("OK ({$tests} tests, {$tests} assertions)", $output);
             if ($widened === '') {
                 self::assertStringNotContainsString('infection-phpunit:', $output);

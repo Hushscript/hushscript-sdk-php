@@ -103,6 +103,16 @@ services:
     <<: *sandboxed
     command: ["timeout", "900", "php", "scripts/run-examples.php"]
 
+  # Psalm taint analysis as SARIF for GitHub code scanning (the sast workflow); no network.
+  sarif:
+    <<: *dev
+    user: "${HOST_UID:-10001}:${HOST_GID:-10001}"
+    network_mode: none
+    tmpfs: *scratch
+    volumes:
+      - ./sarif:/sarif
+    command: ["timeout", "900", "psalm", "--taint-analysis", "--no-progress", "--report-show-info=false", "--report=/sarif/psalm.sarif"]
+
   # Outbound network: asks the advisory database about the locked set.
   audit:
     <<: *dev

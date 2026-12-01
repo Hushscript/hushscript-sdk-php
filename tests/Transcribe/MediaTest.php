@@ -47,12 +47,20 @@ final class MediaTest extends TestCase
         }
     }
 
+    /** @return iterable<string, array{string}> */
+    public static function probedFiles(): iterable
+    {
+        foreach (self::probed() as $name => $case) {
+            yield $name => [$case[0]];
+        }
+    }
+
     private static function path(string $file): string
     {
         return Conformance::dir().'/fixtures/media/'.$file;
     }
 
-    #[DataProvider('probed')]
+    #[DataProvider('probedFiles')]
     public function testEveryFixtureIsSniffedByItsBytes(string $file): void
     {
         $extension = substr($file, (int) strrpos($file, '.') + 1);
@@ -68,7 +76,7 @@ final class MediaTest extends TestCase
     public function testAWebmFileIsRefusedBeforeAnythingIsProbed(): void
     {
         $this->expectException(UnsupportedMediaError::class);
-        $this->expectExceptionMessage('not a supported audio or video format');
+        $this->expectExceptionMessageIsOrContains('not a supported audio or video format');
 
         Preflight::media(Source::open(self::path('webm-renamed.mp3')), Options::forTranscribe([]));
     }
@@ -242,7 +250,7 @@ final class MediaTest extends TestCase
         }
 
         $this->expectException(PreflightError::class);
-        $this->expectExceptionMessage('Permission denied');
+        $this->expectExceptionMessageIsOrContains('Permission denied');
 
         Source::open($path);
     }
@@ -450,7 +458,7 @@ final class MediaTest extends TestCase
         }
     }
 
-    #[DataProvider('probed')]
+    #[DataProvider('probedFiles')]
     public function testTheProbeLeavesNoHandleOpen(string $file): void
     {
         $before = count(get_resources('stream'));

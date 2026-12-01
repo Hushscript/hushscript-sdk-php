@@ -226,7 +226,7 @@ final class ApiTest extends TestCase
 
     public function testAnUnusableNeverRouteAnswerNamesTheOriginalFailure(): void
     {
-        $broken = $this->createMock(\Psr\Http\Message\ResponseInterface::class);
+        $broken = self::createStub(\Psr\Http\Message\ResponseInterface::class);
         $broken->method('getStatusCode')->willThrowException(new \TypeError('boom '.\Hushscript\Tests\Support\Tokens::TEST));
         $exchange = new \Hushscript\Http\Exchange(new FakeHttp([$broken]), new \Hushscript\Credentials(\Hushscript\Tests\Support\Tokens::TEST), Rig::BASE);
 
@@ -262,7 +262,7 @@ final class ApiTest extends TestCase
 
     public function testAFailureReadingAnAnswerFromAClientWithoutTheTransportSaysTheRequestWasSent(): void
     {
-        $broken = $this->createMock(\Psr\Http\Message\ResponseInterface::class);
+        $broken = self::createStub(\Psr\Http\Message\ResponseInterface::class);
         $broken->method('getStatusCode')->willReturn(200);
         $broken->method('getBody')->willThrowException(new \RuntimeException('read failed'));
         $exchange = new \Hushscript\Http\Exchange(new FakeHttp([$broken]), new \Hushscript\Credentials(\Hushscript\Tests\Support\Tokens::TEST), Rig::BASE);

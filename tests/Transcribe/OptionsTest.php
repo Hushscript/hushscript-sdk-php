@@ -203,7 +203,7 @@ final class OptionsTest extends TestCase
         $code = str_repeat('界', 64);
         self::assertSame($code, Options::forTranscribe(['matter_code' => $code])->matterCode);
         $this->expectException(PreflightError::class);
-        $this->expectExceptionMessage('matter_code must be at most 64 characters.');
+        $this->expectExceptionMessageIsOrContains('matter_code must be at most 64 characters.');
 
         Options::forTranscribe(['matter_code' => $code.'界']);
     }
@@ -391,7 +391,7 @@ final class OptionsTest extends TestCase
         $six = "one\ttwo\nthree\u{2003}four five six";
         self::assertSame([$six], Options::forTranscribe(['keyterms' => [$six]])->keyterms);
         $this->expectException(PreflightError::class);
-        $this->expectExceptionMessage('keyterms[0] has more than 6 words.');
+        $this->expectExceptionMessageIsOrContains('keyterms[0] has more than 6 words.');
 
         Options::forTranscribe(['keyterms' => [$six.' seven']]);
     }
@@ -443,7 +443,7 @@ final class OptionsTest extends TestCase
             self::assertSame([str_repeat($character, $limit)], Options::forTranscribe(['keyterms' => [str_repeat($character, $limit)]])->keyterms);
         }
         $this->expectException(PreflightError::class);
-        $this->expectExceptionMessage('keyterms[0] is longer than '.$limit.' characters.');
+        $this->expectExceptionMessageIsOrContains('keyterms[0] is longer than '.$limit.' characters.');
 
         Options::forTranscribe(['keyterms' => [str_repeat("\u{1F600}", $limit + 1)]]);
     }
@@ -452,7 +452,7 @@ final class OptionsTest extends TestCase
     {
         $limit = self::limit('MAX_KEYTERM_CHARS');
         $this->expectException(PreflightError::class);
-        $this->expectExceptionMessage('keyterms[2] is longer than '.$limit.' characters.');
+        $this->expectExceptionMessageIsOrContains('keyterms[2] is longer than '.$limit.' characters.');
 
         Options::forTranscribe(['keyterms' => ['ok', '   ', ' '.str_repeat('a', $limit + 1).' ']]);
     }
@@ -492,7 +492,7 @@ final class OptionsTest extends TestCase
         }
         self::assertSame(str_repeat('a', $limit), Options::forTranscribe(['prompt' => ' '.str_repeat('a', $limit)."\u{2003}"])->prompt);
         $this->expectException(PreflightError::class);
-        $this->expectExceptionMessage('prompt is longer than '.$limit.' characters.');
+        $this->expectExceptionMessageIsOrContains('prompt is longer than '.$limit.' characters.');
 
         Options::forTranscribe(['prompt' => str_repeat('a', $limit + 1)]);
     }
@@ -507,7 +507,7 @@ final class OptionsTest extends TestCase
         self::assertCount(1000, $options->keyterms);
         self::assertSame(str_repeat('a', $limit), $options->prompt);
         $this->expectException(PreflightError::class);
-        $this->expectExceptionMessage('prompt is longer than '.$limit.' characters.');
+        $this->expectExceptionMessageIsOrContains('prompt is longer than '.$limit.' characters.');
 
         Options::forTranscribe(['keyterms' => ['x'], 'prompt' => str_repeat('a', $limit + 1)]);
     }
@@ -538,7 +538,7 @@ final class OptionsTest extends TestCase
 
         self::assertCount(167, Options::forTranscribe(['keyterms' => $repeats])->keyterms);
         $this->expectException(PreflightError::class);
-        $this->expectExceptionMessage('in total ('.($limit + 1).')');
+        $this->expectExceptionMessageIsOrContains('in total ('.($limit + 1).')');
 
         Options::forTranscribe(['keyterms' => array_merge($repeats, ['one'])]);
     }

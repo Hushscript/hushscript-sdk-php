@@ -22,9 +22,7 @@ final class SlowRead extends \php_user_filter
     {
         while (($bucket = stream_bucket_make_writeable($in)) !== null) {
             $length = $bucket->datalen;
-            if (is_int($length)) {
-                $consumed += $length;
-            }
+            $consumed += $length;
             if (self::$onChunk !== null) {
                 (self::$onChunk)();
             }

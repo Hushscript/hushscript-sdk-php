@@ -85,6 +85,9 @@ final class Source
      */
     public static function sizeOf(string $path): ?int
     {
+        if (str_contains($path, "\0")) {
+            return null;
+        }
         /** @var array{mode: int, size: int}|false $stat */
         [$stat] = self::capture(static fn (): mixed => stat($path));
         if ($stat === false || ($stat['mode'] & 0170000) !== 0100000) {

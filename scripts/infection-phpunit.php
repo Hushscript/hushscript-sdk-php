@@ -5,8 +5,8 @@ declare(strict_types=1);
 // Infection runs this in place of vendor/bin/phpunit (infection.json5, phpUnit.customPath).
 // With --only-covering-test-cases, Infection passes a mutant's covering tests as one --filter
 // alternation. A line covered by several hundred tests yields a pattern past PCRE's compiled-size
-// limit; PHPUnit then matches nothing, prints "No tests executed!" and exits 0, and Infection
-// records the mutant as escaped without running a test. A filter that does not compile is widened
+// limit; PHPUnit then matches nothing, prints "No tests executed!" and fails, and Infection
+// records the mutant without running a test. A filter that does not compile is widened
 // instead: to the covering test methods, else to their classes, else to the whole suite. Every
 // step still selects each covering test, so no mutant runs fewer tests than cover it.
 

@@ -23,7 +23,8 @@ XDEBUG_MODE=off php vendor/bin/phpunit --no-coverage --log-junit "$run/junit.xml
 cat "$run/timing-output.log"
 
 # Validate the actual reports before opting out of Infection's initial test run.
-XDEBUG_MODE=off php <<'PHP' > "$run/input-validation.log" 2>&1
+validation=0
+XDEBUG_MODE=off php <<'PHP' > "$run/input-validation.log" 2>&1 || validation=$?
 <?php
 function fail(string $message): never {
     file_put_contents("php://stderr", $message."\n");
@@ -164,9 +165,9 @@ function lines(DOMXPath $xpath, DOMElement $node): array {
     }
     $percent = $line->getAttribute('percent');
     $expected = $values['executable'] === 0 ? 0 : 100 * $values['executed'] / $values['executable'];
-    // php-code-coverage Totals emits percentages rounded to two decimal places.
+    // php-code-coverage emits percentages with two decimal places: rounded before 14, truncated since.
     if ($values['comments'] + $values['code'] !== $values['total'] || $values['executed'] > $values['executable'] || $values['executable'] > $values['total']
-        || !is_numeric($percent) || !is_finite((float)$percent) || (float)$percent < 0 || (float)$percent > 100 || abs((float)$percent - $expected) > 0.005000001) {
+        || !is_numeric($percent) || !is_finite((float)$percent) || (float)$percent < 0 || (float)$percent > 100 || abs((float)$percent - $expected) >= 0.010000001) {
         fail('Inconsistent coverage line totals');
     }
     return $values;
@@ -251,6 +252,7 @@ foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator('src')) as
 }
 printf("Validated %d matching baseline cases and %d source coverage reports\n", count($timingCases), count($coveredFiles));
 PHP
+[ "$validation" -eq 0 ] || { cat "$run/input-validation.log"; exit 1; }
 cat "$run/input-validation.log"
 
 export XDEBUG_MODE=off
