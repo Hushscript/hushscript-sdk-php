@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.3.0](https://github.com/Hushscript/hushscript-sdk-php/compare/v1.2.2...v1.3.0) (2026-12-01)
+
+
+### Features
+
+* require PHP 8.4 or later (was 8.2) and support PHP 8.6; CI tests 8.4, 8.5 and 8.6 ([9f7e853](https://github.com/Hushscript/hushscript-sdk-php/commit/9f7e8533f400421192346edc78925b7dd2fcc238))
+
+### Bug Fixes
+
+* a media path containing a NUL byte is treated as unreadable on PHP 8.6 too, instead of `stat()` throwing a `ValueError` ([9f7e853](https://github.com/Hushscript/hushscript-sdk-php/commit/9f7e8533f400421192346edc78925b7dd2fcc238))
+
 ## [1.2.2](https://github.com/Hushscript/hushscript-sdk-php/compare/v1.2.1...v1.2.2) (2026-11-30)
 
 
