@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.3.1](https://github.com/Hushscript/hushscript-sdk-php/compare/v1.3.0...v1.3.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** bump guzzlehttp/guzzle to 8.8.1, guzzlehttp/psr7 to 3.7.0 and james-heinrich/getid3 to 1.9.29 ([8011177](https://github.com/Hushscript/hushscript-sdk-php/commit/80111778123ec4f31eeb0bf4f6ea11d66cd21637))
+
+
+### Miscellaneous Chores
+
+* install PEAR in the dev image from a pinned pearweb_phars commit; pear.php.net serves an empty installer
+* **ci:** allow docker hub's s3 blob host in the egress policy ([9e9d151](https://github.com/Hushscript/hushscript-sdk-php/commit/9e9d151292c898d02d1ddc8d0fe32f0e4ceb1fe9))
+* **ci:** pin just 1.59.0, the newest install-action ships prebuilt ([1ef861e](https://github.com/Hushscript/hushscript-sdk-php/commit/1ef861ea687ae98862784c4e2871a8375f213d45))
+* **deps:** refresh dev dependencies, actions and image pins ([985d76a](https://github.com/Hushscript/hushscript-sdk-php/commit/985d76a8d25c1f8ba4638d356cb2b92fb1f28d77))
+
 ## [1.3.0](https://github.com/Hushscript/hushscript-sdk-php/compare/v1.2.2...v1.3.0) (2026-12-01)
 
 
