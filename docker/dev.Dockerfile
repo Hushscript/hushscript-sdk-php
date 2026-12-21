@@ -1,10 +1,10 @@
 ARG PHP_VERSION=8.6
 
-FROM php:8.4-cli-bookworm@sha256:93a0fed307238c5645ccff9d4b87625bd5b96fdfa987e243dab531fd6140bac8 AS php8.4
-FROM php:8.5-cli-bookworm@sha256:7594f2ba7a3bfef73dbf26d92b26d7247165a46040dc1950f015a9beb1242ccf AS php8.5
-FROM php:8.6-cli-bookworm@sha256:2f60422782f43c2c09507de56c8e9085aebcde8c8316b32332520383802115c4 AS php8.6
-FROM composer:2@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365 AS composer
-FROM busybox:1.38-musl@sha256:80e38f9a1b39188b8bdb28879178edb322a4402b081a9aedda1924609decd6f6 AS busybox
+FROM php:8.4-cli-bookworm@sha256:eec8e51a94704052a2f2bee0eac0338b2b7c232428c0a6cc5f7d3374165de4bf AS php8.4
+FROM php:8.5-cli-bookworm@sha256:a46a30aa1caf32c10565e24aba8c311842c48befea929bfe8881f4aaa6dd056d AS php8.5
+FROM php:8.6-cli-bookworm@sha256:3afec3b5a1050347a82a9eeaafe48c707a1e877c4413f6d2867120e58b209df8 AS php8.6
+FROM composer:2@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e AS composer
+FROM busybox:1.38-musl@sha256:d08c8fa1bd2ff48a2e28bab531d5076edf66eed42730a526557206210ebe529c AS busybox
 FROM mlocati/php-extension-installer:2.13.4@sha256:584fcc217b94a10187367552f6571cd8680ee4bf22bd752f1087a7d55e35e7de AS ipe
 
 # PHP 8.4 through 8.6 above are the digest-pinned images; the build arg only selects one.
@@ -16,8 +16,15 @@ COPY --from=ipe /usr/bin/install-php-extensions /usr/local/bin/
 # Xdebug 3.5.3, the latest release, caps at PHP 8.5; PHP 8.6 builds from the pinned upstream commit
 # (3.6.0alpha1) until a release supports it.
 ARG PHP_VERSION
+# pear.php.net serves an empty install-pear-nozlib.phar (seen 2026-12-21), so PEAR comes from the
+# repository it publishes, pinned by commit and checksum; the installer then finds pecl and skips it.
+ADD --checksum=sha256:a71349da29f1a6e3f0792695b167e582375a93c70c0e9d35e7c4675697c5f039 \
+  https://raw.githubusercontent.com/pear/pearweb_phars/72aa5f771f56aaf826641b21159453f993e44450/install-pear-nozlib.phar /tmp/install-pear-nozlib.phar
 # CI egress allows deb.debian.org only over HTTPS.
 RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
+  && php -n -dshort_open_tag=0 -dopen_basedir= -derror_reporting=1803 -dmemory_limit=-1 /tmp/install-pear-nozlib.phar \
+    -d "$(php-config --prefix)/lib/php" -b "$(php-config --prefix)/bin" \
+  && rm /tmp/install-pear-nozlib.phar \
   && if [ "${PHP_VERSION}" = "8.6" ]; then ext=xdebug/xdebug@5e19866c1766e38c527f9f94faa170370dc4209f; else ext=xdebug-3.5.3; fi \
   && install-php-extensions "${ext}" \
   && mkdir -p /out \

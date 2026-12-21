@@ -267,7 +267,7 @@ final class ProviderIdentityTest extends \PHPUnit\Framework\TestCase
 FIXTURE);
         try {
             $base = [PHP_BINARY, '-d', 'xdebug.mode=coverage', dirname(__DIR__).'/vendor/bin/phpunit',
-                '--no-configuration', '--bootstrap', dirname(__DIR__).'/vendor/autoload.php'];
+                '--no-configuration', '--do-not-record-test-run-history', '--bootstrap', dirname(__DIR__).'/vendor/autoload.php'];
             foreach ([false, true] as $timing) {
                 $args = $timing
                     ? ['--no-coverage', '--log-junit', $dir.'/junit.xml']
