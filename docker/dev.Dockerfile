@@ -16,8 +16,15 @@ COPY --from=ipe /usr/bin/install-php-extensions /usr/local/bin/
 # Xdebug 3.5.3, the latest release, caps at PHP 8.5; PHP 8.6 builds from the pinned upstream commit
 # (3.6.0alpha1) until a release supports it.
 ARG PHP_VERSION
+# pear.php.net serves an empty install-pear-nozlib.phar (seen 2026-12-21), so PEAR comes from the
+# repository it publishes, pinned by commit and checksum; the installer then finds pecl and skips it.
+ADD --checksum=sha256:a71349da29f1a6e3f0792695b167e582375a93c70c0e9d35e7c4675697c5f039 \
+  https://raw.githubusercontent.com/pear/pearweb_phars/72aa5f771f56aaf826641b21159453f993e44450/install-pear-nozlib.phar /tmp/install-pear-nozlib.phar
 # CI egress allows deb.debian.org only over HTTPS.
 RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
+  && php -n -dshort_open_tag=0 -dopen_basedir= -derror_reporting=1803 -dmemory_limit=-1 /tmp/install-pear-nozlib.phar \
+    -d "$(php-config --prefix)/lib/php" -b "$(php-config --prefix)/bin" \
+  && rm /tmp/install-pear-nozlib.phar \
   && if [ "${PHP_VERSION}" = "8.6" ]; then ext=xdebug/xdebug@5e19866c1766e38c527f9f94faa170370dc4209f; else ext=xdebug-3.5.3; fi \
   && install-php-extensions "${ext}" \
   && mkdir -p /out \
