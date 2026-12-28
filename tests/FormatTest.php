@@ -26,8 +26,8 @@ final class FormatTest extends TestCase
         $line = $word.' '.$word; // 29 code points, 57 units
 
         self::assertSame(28, Time::length($word));
-        self::assertSame([$word."\n".$word], Captions::wrap($line), 'the second word does not fit the first line: 28 + 1 + 28 > 42 units');
-        self::assertSame([str_repeat('a', 20).' '.str_repeat('b', 21)], Captions::wrap(str_repeat('a', 20).' '.str_repeat('b', 21)), 'plain letters count once: 20 + 1 + 21 = 42 fits');
+        self::assertSame([$word."\n".$word], Captions::wrap($line, 1000), 'the second word does not fit the first line: 28 + 1 + 28 > 42 units');
+        self::assertSame([str_repeat('a', 20).' '.str_repeat('b', 21)], Captions::wrap(str_repeat('a', 20).' '.str_repeat('b', 21), 1000), 'plain letters count once: 20 + 1 + 21 = 42 fits');
         self::assertSame("1\n00:00:00,000 --> 00:00:01,000\nAnn: ".$word."\n".$word, Srt::render([self::say($line)]));
     }
 
@@ -98,6 +98,6 @@ final class FormatTest extends TestCase
 
     public function testTextWithoutAnyWordIsOneEmptyCue(): void
     {
-        self::assertSame([''], Captions::wrap(" \u{FEFF}\n"));
+        self::assertSame([''], Captions::wrap(" \u{FEFF}\n", 1000));
     }
 }
