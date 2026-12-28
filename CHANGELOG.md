@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.2](https://github.com/Hushscript/hushscript-sdk-php/compare/v1.3.1...v1.3.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* split subtitles between words in Chinese, Japanese, Thai, Lao, Khmer, Burmese and Tibetan, and caption slow speech to its end ([5a0b3fe](https://github.com/Hushscript/hushscript-sdk-php/commit/5a0b3fede0a51ce493ee769fb100de30d9c7671d))
+* text output joins two Chinese or Japanese utterances of one speaker without a space
+
 ## [1.3.1](https://github.com/Hushscript/hushscript-sdk-php/compare/v1.3.0...v1.3.1) (2026-12-21)
 
 

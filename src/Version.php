@@ -6,5 +6,5 @@ namespace Hushscript;
 
 final class Version
 {
-    public const SDK = '1.3.1'; // x-release-please-version
+    public const SDK = '1.3.2'; // x-release-please-version
 }
