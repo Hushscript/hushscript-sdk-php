@@ -24,7 +24,7 @@ final class Text
         foreach ($utterances as $utterance) {
             $last = count($blocks) - 1;
             if ($merge && $last >= 0 && $blocks[$last]['speaker'] === $utterance->speaker) {
-                $blocks[$last]['text'] .= ' '.$utterance->text;
+                $blocks[$last]['text'] = CaptionLines::joinUtterances($blocks[$last]['text'], $utterance->text);
 
                 continue;
             }

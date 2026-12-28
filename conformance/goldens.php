@@ -34,7 +34,7 @@ final class Golden
 final class Goldens
 {
     /** The transcript fixtures (`fixtures/transcripts`, without `.json`). */
-    public const TRANSCRIPTS = ['escapes', 'long-utterances', 'multi-renamed', 'no-labels', 'one-speaker', 'over-hour', 'translated'];
+    public const TRANSCRIPTS = ['escapes', 'long-utterances', 'multi-renamed', 'no-labels', 'one-speaker', 'over-hour', 'translated', 'unspaced-scripts'];
 
     /** Only this transcript has translation and cleaned goldens: `<name>.<variant>.<language>.<ext>`. */
     public const LANGUAGE_TRANSCRIPT = 'translated';
