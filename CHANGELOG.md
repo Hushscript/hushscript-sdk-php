@@ -5,7 +5,8 @@
 
 ### Bug Fixes
 
-* split subtitles between words in chinese, japanese, thai, lao, khmer, burmese and tibetan, and caption slow speech to its end ([5a0b3fe](https://github.com/Hushscript/hushscript-sdk-php/commit/5a0b3fede0a51ce493ee769fb100de30d9c7671d))
+* split subtitles between words in Chinese, Japanese, Thai, Lao, Khmer, Burmese and Tibetan, and caption slow speech to its end ([5a0b3fe](https://github.com/Hushscript/hushscript-sdk-php/commit/5a0b3fede0a51ce493ee769fb100de30d9c7671d))
+* text output joins two Chinese or Japanese utterances of one speaker without a space
 
 
 ### Miscellaneous Chores
